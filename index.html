@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyPro+ — Interactive Learning Platform</title>
+  <style>
+    :root{
+      --brand1:#6c63ff; /* primary */
+      --brand2:#7a3cff; /* accent */
+      --bg:#f6f7fb;
+      --ink:#222;
+      --muted:#666;
+      --card:#ffffffee;
+      --ring:#e8e8f3;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Helvetica,Arial; color:var(--ink);
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) fixed; 
+    }
+    /* Layout */
+    header{
+      position:sticky; top:0; z-index:1000; backdrop-filter:saturate(1.1) blur(8px);
+      background:rgba(255,255,255,.9); border-bottom:1px solid var(--ring);
+    }
+    .container{max-width:1200px; margin:auto; padding:0 16px}
+    .nav{display:flex; align-items:center; gap:16px; padding:12px 0}
+    .brand{font-weight:800; font-size:1.6rem; letter-spacing:.3px;
+      background:linear-gradient(45deg,var(--brand1),var(--brand2));
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+    }
+    .spacer{flex:1}
+    .nav a, .nav button.link{appearance:none; border:0; background:none; cursor:pointer; text-decoration:none; color:#333; padding:8px 10px; border-radius:10px; font-weight:600}
+    .nav a.active{color:var(--brand1)}
+    .nav a:hover, .nav button.link:hover{background:#00000008}
+
+    main{min-height:calc(100vh - 64px)}
+    section{display:none; padding:32px 0}
+    section.active{display:block; animation:fade .35s ease}
+    @keyframes fade{from{opacity:.0; transform:translateY(8px)} to{opacity:1}}
+
+    /* Cards / grids */
+    .grid{display:grid; gap:20px}
+    @media (min-width:700px){.grid-3{grid-template-columns:repeat(3,1fr)} .grid-2{grid-template-columns:repeat(2,1fr)}}
+    .card{background:var(--card); border-radius:20px; padding:20px; box-shadow:0 10px 30px #00000014; border:1px solid var(--ring)}
+    .card h3{margin:0 0 6px}
+    .muted{color:var(--muted)}
+    .badge{display:inline-block; padding:4px 10px; border-radius:999px; font-size:.8rem; background:var(--ring)}
+
+    /* Buttons / inputs */
+    .btn{appearance:none; border:0; background:linear-gradient(45deg,var(--brand1),var(--brand2)); color:#fff; padding:10px 16px; border-radius:999px; font-weight:700; cursor:pointer; box-shadow:0 8px 24px #6c63ff33; transition:transform .12s}
+    .btn:hover{transform:translateY(-1px)}
+    .btn.ghost{background:#0000; color:var(--brand1); border:2px solid var(--brand1)}
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .field{display:grid; gap:6px; margin:8px 0}
+    .field input,.field select,.field textarea{padding:12px 14px; border-radius:12px; border:1.5px solid var(--ring); outline:none; background:#fff}
+    .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--brand1)}
+
+    h1.page{color:#fff; text-align:center; margin:8px 0 22px; text-shadow:0 2px 16px #00000022}
+    .whitewrap{background:#ffffffcc; border:1px solid var(--ring); border-radius:24px; padding:18px; box-shadow:0 10px 30px #00000022}
+
+    /* Video embeds */
+    .video{position:relative; width:100%; padding-top:56.25%; border-radius:16px; overflow:hidden; background:#000}
+    .video iframe{position:absolute; inset:0; width:100%; height:100%; border:0}
+
+    /* FAB chatbot */
+    .bot-toggle{position:fixed; right:20px; bottom:20px; z-index:1200}
+    .chatbot{position:fixed; right:20px; bottom:80px; width:320px; max-height:60vh; display:none; flex-direction:column; background:#fff; border-radius:16px; box-shadow:0 10px 30px #00000033; overflow:hidden; border:1px solid var(--ring); z-index:1200}
+    .chat-head{display:flex; align-items:center; gap:8px; padding:10px 12px; background:linear-gradient(45deg,var(--brand1),var(--brand2)); color:#fff}
+    .chat-body{padding:12px; overflow:auto; display:flex; flex-direction:column; gap:10px}
+    .msg{max-width:85%; padding:10px 12px; border-radius:12px}
+    .msg.user{align-self:flex-end; background:#f0f3ff}
+    .msg.bot{align-self:flex-start; background:#f6f7fb}
+    .chat-foot{display:flex; gap:8px; padding:10px; border-top:1px solid var(--ring)}
+    .chat-foot input{flex:1}
+
+    .hidden{display:none !important}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">StudyPro+</div>
+      <a href="#" data-go="home" class="active">Home</a>
+      <a href="#" data-go="materials">Study Materials</a>
+      <a href="#" data-go="quiz">Quiz</a>
+      <a href="#" data-go="register">Register</a>
+      <a href="#" data-go="login">Login</a>
+      <div class="spacer"></div>
+      <span id="userBadge" class="badge hidden">Guest</span>
+      <button class="link" id="logoutBtn" style="display:none">Logout</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- HOME / DASHBOARD -->
+    <section id="home" class="active">
+      <div class="container">
+        <h1 class="page">Welcome to StudyPro+ — Learn Smarter</h1>
+        <div class="grid grid-3">
+          <div class="card">
+            <h3>Personalized Learning</h3>
+            <p class="muted">Track progress, watch lessons, and practice with quizzes. Add your own subjects and materials.</p>
+          </div>
+          <div class="card">
+            <h3>Admin Tools</h3>
+            <p class="muted">Login with <strong>admin / admin</strong> to add subjects and YouTube study resources.</p>
+          </div>
+          <div class="card">
+            <h3>Quick Start</h3>
+            <div class="row"><button class="btn" data-go="materials">Browse Materials</button><button class="btn ghost" data-go="quiz">Take a Quiz</button></div>
+          </div>
+        </div>
+
+        <div class="whitewrap" style="margin-top:20px">
+          <h3 style="margin:8px 0 12px">Featured Lectures</h3>
+          <div class="grid grid-3">
+            <div class="card"><div class="video"><iframe src="https://www.youtube.com/embed/2ePf9rue1Ao" title="Calculus Intro" allowfullscreen></iframe></div><div class="muted" style="margin-top:8px">Calculus — Limits & Continuity</div></div>
+            <div class="card"><div class="video"><iframe src="https://www.youtube.com/embed/Q1YqgPAtzho" title="Physics Intro" allowfullscreen></iframe></div><div class="muted" style="margin-top:8px">Physics — Kinematics Basics</div></div>
+            <div class="card"><div class="video"><iframe src="https://www.youtube.com/embed/H1w6CNW8L7Y" title="Chemistry Intro" allowfullscreen></iframe></div><div class="muted" style="margin-top:8px">Chemistry — Periodic Table</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MATERIALS / SUBJECTS (CRUD via localStorage) -->
+    <section id="materials">
+      <div class="container">
+        <h1 class="page">Subjects & Study Materials</h1>
+
+        <!-- Admin forms -->
+        <div id="adminPanel" class="whitewrap hidden">
+          <h3 style="margin-top:0">Admin Panel</h3>
+          <div class="grid grid-2">
+            <div class="card">
+              <h3>Add Subject</h3>
+              <div class="field"><label>Subject name</label><input id="subjName" placeholder="e.g. Mathematics"/></div>
+              <button class="btn" id="addSubjectBtn">Add Subject</button>
+            </div>
+            <div class="card">
+              <h3>Add Study Material</h3>
+              <div class="field"><label>Subject</label><select id="matSubject"></select></div>
+              <div class="field"><label>Title</label><input id="matTitle" placeholder="e.g. Derivatives Basics"/></div>
+              <div class="field"><label>YouTube URL (optional)</label><input id="matUrl" placeholder="https://www.youtube.com/watch?v=..."/></div>
+              <div class="field"><label>Notes (optional)</label><textarea id="matNotes" rows="3" placeholder="Short description or key points"></textarea></div>
+              <button class="btn" id="addMaterialBtn">Add Material</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="whitewrap" style="margin-top:18px">
+          <div class="row" style="justify-content:space-between">
+            <h3 style="margin:8px 0">Your Library</h3>
+            <input id="searchBox" placeholder="Search materials..." style="max-width:260px"/>
+          </div>
+          <div id="subjectsList" class="grid grid-3" style="margin-top:10px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIZ -->
+    <section id="quiz">
+      <div class="container">
+        <h1 class="page">Quick Physics Quiz</h1>
+        <div class="grid grid-2">
+          <div class="card">
+            <div id="quizBox"></div>
+            <div class="row" style="margin-top:10px">
+              <button class="btn" id="prevQ">Previous</button>
+              <button class="btn ghost" id="resetQ">Reset</button>
+              <div class="spacer"></div>
+              <button class="btn" id="nextQ">Next</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>How it works</h3>
+            <p class="muted">Answer 5 multiple-choice questions. Your score updates at the end. This is a client-side demo only.</p>
+            <ul class="muted">
+              <li>Single correct option.</li>
+              <li>No backend required.</li>
+              <li>You can extend the question bank in code.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REGISTRATION -->
+    <section id="register">
+      <div class="container">
+        <h1 class="page">Student Registration</h1>
+        <div class="grid">
+          <form id="regForm" class="card" style="max-width:640px">
+            <div class="row"><div class="badge">Demo — stored locally</div></div>
+            <div class="field"><label>Full Name</label><input name="name" required placeholder="Your Name"/></div>
+            <div class="field"><label>Email</label><input name="email" type="email" required placeholder="you@example.com"/></div>
+            <div class="field"><label>Grade</label>
+              <select name="grade" required>
+                <option value="8">Grade 8</option>
+                <option value="9">Grade 9</option>
+                <option value="10" selected>Grade 10</option>
+                <option value="11">Grade 11</option>
+                <option value="12">Grade 12</option>
+              </select>
+            </div>
+            <div class="field"><label>Password</label><input name="password" type="password" required minlength="4"/></div>
+            <button class="btn" type="submit">Register</button>
+            <p id="regMsg" class="muted" style="margin-top:8px"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOGIN -->
+    <section id="login">
+      <div class="container">
+        <h1 class="page">Login</h1>
+        <div class="grid">
+          <form id="loginForm" class="card" style="max-width:520px">
+            <div class="field"><label>User ID</label><input id="loginUser" required></div>
+            <div class="field"><label>Password</label><input id="loginPass" type="password" required></div>
+            <div class="row">
+              <button class="btn" type="submit">Login</button>
+            </div>
+            <p id="loginMsg" class="muted"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Chatbot Floating Widget -->
+  <div class="chatbot" id="chatbot">
+    <div class="chat-head">
+      <strong>StudyBot</strong>
+      <div class="spacer"></div>
+      <button class="btn ghost" id="botClose" style="padding:6px 10px">×</button>
+    </div>
+    <div class="chat-body" id="chatBody"></div>
+    <div class="chat-foot">
+      <input id="chatInput" placeholder="Ask about login, registration, videos..."/>
+      <button class="btn" id="chatSend">Send</button>
+    </div>
+  </div>
+  <button class="btn bot-toggle" id="botToggle">💬 Chat</button>
+
+  <script>
+    // ======= Simple SPA Router =======
+    const sections = Array.from(document.querySelectorAll('main > section'));
+    const navLinks = Array.from(document.querySelectorAll('header [data-go], header a[data-go]'));
+    function go(id){
+      sections.forEach(s=>s.id===id? s.classList.add('active'): s.classList.remove('active'));
+      navLinks.forEach(a=>a.dataset.go===id? a.classList.add('active'): a.classList.remove('active'));
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+    document.addEventListener('click', e=>{
+      const t = e.target.closest('[data-go]'); if(!t) return; e.preventDefault(); go(t.dataset.go);
+    });
+
+    // ======= Storage helpers =======
+    const db = {
+      load(key, fallback){ try{ return JSON.parse(localStorage.getItem(key)) ?? fallback }catch{ return fallback } },
+      save(key, val){ localStorage.setItem(key, JSON.stringify(val)) }
+    };
+
+    // ======= SUBJECTS / MATERIALS =======
+    let subjects = db.load('sp_subjects', ['Mathematics','Physics','Chemistry']);
+    let materials = db.load('sp_materials', [
+      {subject:'Mathematics', title:'Limits & Continuity', url:'https://www.youtube.com/watch?v=2ePf9rue1Ao', notes:'Intro to Calculus'},
+      {subject:'Physics', title:'Kinematics Basics', url:'https://www.youtube.com/watch?v=Q1YqgPAtzho', notes:'Motion in 1D'},
+      {subject:'Chemistry', title:'Periodic Table Overview', url:'https://www.youtube.com/watch?v=H1w6CNW8L7Y', notes:'Groups & Periods'}
+    ]);
+
+    const subjectsList = document.getElementById('subjectsList');
+    const matSubject = document.getElementById('matSubject');
+    const searchBox = document.getElementById('searchBox');
+
+    function ytid(url){
+      try{
+        const u = new URL(url);
+        if(u.hostname.includes('youtu.be')) return u.pathname.slice(1);
+        if(u.searchParams.get('v')) return u.searchParams.get('v');
+        if(u.pathname.startsWith('/embed/')) return u.pathname.split('/').pop();
+      }catch{} return null;
+    }
+
+    function renderSubjects(filter=''){
+      // options for select
+      matSubject.innerHTML = subjects.map(s=>`<option>${s}</option>`).join('');
+      // cards
+      const list = subjects.map(sub=>{
+        const mats = materials.filter(m=>m.subject===sub && `${m.title} ${m.notes}`.toLowerCase().includes(filter.toLowerCase()));
+        const items = mats.map(m=>{
+          const id = ytid(m.url);
+          const embed = id? `<div class="video"><iframe src="https://www.youtube.com/embed/${id}" allowfullscreen title="${m.title}"></iframe></div>` : '';
+          return `<div class="card"><h4 style="margin:0 0 6px">${m.title}</h4>
+            ${embed}
+            ${m.notes? `<p class="muted" style="margin-top:6px">${m.notes}</p>`:''}
+            ${m.url? `<a class="btn ghost" target="_blank" href="${m.url}">Open on YouTube</a>`:''}
+          </div>`;
+        }).join('') || `<p class="muted">No materials yet. (Admins can add.)</p>`;
+        return `<div class="card"><div class="row" style="justify-content:space-between; align-items:center"><h3 style="margin:0">${sub}</h3><span class="badge">${materials.filter(m=>m.subject===sub).length} items</span></div><div class="grid">${items}</div></div>`;
+      }).join('');
+      subjectsList.innerHTML = list;
+    }
+
+    document.getElementById('addSubjectBtn')?.addEventListener('click', ()=>{
+      const name = document.getElementById('subjName').value.trim();
+      if(!name) return alert('Enter subject name');
+      if(subjects.includes(name)) return alert('Subject already exists');
+      subjects.push(name); db.save('sp_subjects', subjects); document.getElementById('subjName').value=''; renderSubjects(searchBox.value);
+    });
+
+    document.getElementById('addMaterialBtn')?.addEventListener('click', ()=>{
+      const subject = matSubject.value; const title = document.getElementById('matTitle').value.trim();
+      const url = document.getElementById('matUrl').value.trim(); const notes = document.getElementById('matNotes').value.trim();
+      if(!title) return alert('Enter title');
+      if(url && !ytid(url)) return alert('Enter a valid YouTube URL or leave blank');
+      materials.push({subject,title,url,notes}); db.save('sp_materials', materials);
+      document.getElementById('matTitle').value=''; document.getElementById('matUrl').value=''; document.getElementById('matNotes').value='';
+      renderSubjects(searchBox.value);
+    });
+
+    searchBox.addEventListener('input', ()=>renderSubjects(searchBox.value));
+
+    // ======= QUIZ =======
+    const qBank = [
+      {q:'Speed of light in vacuum is ~?', opts:['2×10^8 m/s','3×10^8 m/s','5×10^8 m/s','1×10^7 m/s'], ans:1},
+      {q:'SI unit of force?', opts:['Newton','Joule','Pascal','Watt'], ans:0},
+      {q:'Acceleration due to gravity (approx)?', opts:['7.8 m/s²','8.9 m/s²','9.8 m/s²','10.8 m/s²'], ans:2},
+      {q:'Work = ?', opts:['Force/Distance','Force×Distance','Mass×Acceleration','Power×Time'], ans:1},
+      {q:'Which is vector?', opts:['Speed','Distance','Work','Velocity'], ans:3},
+    ];
+    let qi=0; let answers = new Array(qBank.length).fill(null);
+    const quizBox = document.getElementById('quizBox');
+    function renderQ(){
+      const {q,opts} = qBank[qi];
+      quizBox.innerHTML = `<div class="badge">Question ${qi+1} / ${qBank.length}</div>
+      <h3 style="margin:10px 0 8px">${q}</h3>
+      <div class="grid">${opts.map((o,i)=>`<button class="btn ${answers[qi]===i?'':'ghost'}" data-opt="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div>`;
+    }
+    quizBox.addEventListener('click', e=>{
+      const b=e.target.closest('[data-opt]'); if(!b) return; answers[qi]=+b.dataset.opt; renderQ();
+    });
+    document.getElementById('prevQ').onclick=()=>{qi=Math.max(0,qi-1); renderQ()};
+    document.getElementById('nextQ').onclick=()=>{
+      if(qi<qBank.length-1){qi++; renderQ()} else {
+        // score
+        const score = answers.reduce((a,x,i)=> a + (x===qBank[i].ans?1:0), 0);
+        quizBox.innerHTML = `<h3>Your Score: ${score} / ${qBank.length}</h3>
+          <p class="muted">Great job! You can reset to try again.</p>`;
+      }
+    };
+    document.getElementById('resetQ').onclick=()=>{qi=0; answers = new Array(qBank.length).fill(null); renderQ()};
+
+    // ======= REGISTRATION =======
+    const regForm = document.getElementById('regForm');
+    const regMsg = document.getElementById('regMsg');
+    regForm.addEventListener('submit', e=>{
+      e.preventDefault();
+      const fd = new FormData(regForm);
+      const student = Object.fromEntries(fd.entries());
+      const students = db.load('sp_students', []);
+      if(students.some(s=>s.email===student.email)) return regMsg.textContent = 'Email already registered.';
+      students.push(student); db.save('sp_students', students);
+      regMsg.textContent = 'Registered successfully! You may now login (demo).';
+      regForm.reset();
+    });
+
+    // ======= LOGIN / ADMIN TOGGLE =======
+    const userBadge = document.getElementById('userBadge');
+    const adminPanel = document.getElementById('adminPanel');
+    const logoutBtn = document.getElementById('logoutBtn');
+    function setUser(u){
+      if(u){ userBadge.textContent = u; userBadge.classList.remove('hidden'); logoutBtn.style.display='inline-block'; }
+      else { userBadge.classList.add('hidden'); logoutBtn.style.display='none'; }
+    }
+    function setAdminMode(on){ adminPanel.classList.toggle('hidden', !on); }
+
+    const loginForm = document.getElementById('loginForm');
+    const loginMsg = document.getElementById('loginMsg');
+    document.getElementById('fillAdmin').onclick=()=>{document.getElementById('loginUser').value='admin'; document.getElementById('loginPass').value='admin'}
+    loginForm.addEventListener('submit', e=>{
+      e.preventDefault();
+      const u = document.getElementById('loginUser').value.trim();
+      const p = document.getElementById('loginPass').value.trim();
+      if(u==='admin' && p==='admin'){
+        localStorage.setItem('sp_session','admin');
+        setUser('Admin'); setAdminMode(true); loginMsg.textContent='Logged in as admin.'; go('materials');
+      } else {
+        // try student demo login by email/password
+        const students = db.load('sp_students', []);
+        const s = students.find(x=>x.email===u && x.password===p);
+        if(s){ localStorage.setItem('sp_session', s.email); setUser(s.name); setAdminMode(false); loginMsg.textContent='Logged in.'; go('materials'); }
+        else { loginMsg.textContent='Invalid credentials'; }
+      }
+    });
+    logoutBtn.onclick=()=>{ localStorage.removeItem('sp_session'); setUser(null); setAdminMode(false); alert('Logged out'); };
+
+    // ======= CHATBOT =======
+    const bot = {
+      open:false,
+      el: document.getElementById('chatbot'),
+      body: document.getElementById('chatBody'),
+      input: document.getElementById('chatInput')
+    };
+    function botMsg(text, who='bot'){
+      const div=document.createElement('div'); div.className = `msg ${who}`; div.textContent=text; bot.body.appendChild(div); bot.body.scrollTop = bot.body.scrollHeight;
+    }
+    function reply(q){
+      const t=q.toLowerCase();
+      if(/hello|hi|hey/.test(t)) return 'Hello! How can I help with StudyPro+ today?';
+      if(t.includes('login')) return 'Use admin/admin for admin tools, or register and login with your email/password.';
+      if(t.includes('register')) return 'Go to the Register tab, fill the form, and submit. Data is saved locally for demo.';
+      if(t.includes('subject')) return 'Admins can add subjects in Materials → Admin Panel.';
+      if(t.includes('video')||t.includes('youtube')) return 'Open Materials to see YouTube embeds or add your own with a valid YouTube URL.';
+      if(t.includes('quiz')) return 'Head to the Quiz tab and try the physics quiz!';
+      return "I'm a simple demo bot 🤖. Try asking about login, register, subjects, videos, or quiz.";
+    }
+    function botOpen(){ document.getElementById('chatbot').style.display='flex'; }
+    function botClose(){ document.getElementById('chatbot').style.display='none'; }
+    document.getElementById('botToggle').onclick=()=>{ botOpen(); if(!bot.open){ bot.open=true; botMsg('Hi! I\'m StudyBot. Ask me something.'); }}
+    document.getElementById('botClose').onclick=()=>{ botClose(); };
+    document.getElementById('chatSend').onclick=()=>{
+      const v=bot.input.value.trim(); if(!v) return; botMsg(v,'user'); setTimeout(()=>botMsg(reply(v),'bot'), 300); bot.input.value=''; bot.input.focus();
+    };
+    bot.input.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); document.getElementById('chatSend').click(); }});
+
+    // ======= INIT =======
+    function init(){
+      renderSubjects(); renderQ();
+      const sess = localStorage.getItem('sp_session');
+      if(sess==='admin'){ setUser('Admin'); setAdminMode(true); }
+      else if(sess){ const students = db.load('sp_students', []); const s = students.find(x=>x.email===sess); if(s){ setUser(s.name); setAdminMode(false);} }
+    }
+    init();
+  </script>
+</body>
+</html>
